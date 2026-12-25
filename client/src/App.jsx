@@ -380,6 +380,7 @@ function App() {
               isCreateModalOpen={isTaskCreateOpen}
               onOpenCreateModal={() => setIsTaskCreateOpen(true)}
               onCloseCreateModal={() => setIsTaskCreateOpen(false)}
+              onCreateSubject={handleCreateSubject}
               onCreateTask={handleCreateTask}
               onUpdateTask={handleUpdateTask}
               onToggleTask={handleToggleTask}

@@ -13,6 +13,7 @@ import ConfirmModal from '../components/ui/ConfirmModal.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import TaskFormModal from '../components/tasks/TaskFormModal.jsx';
 import TaskItem from '../components/tasks/TaskItem.jsx';
+import SubjectFormModal from '../components/notes/SubjectFormModal.jsx';
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 
@@ -22,6 +23,7 @@ function TasksPage({
   isCreateModalOpen,
   onOpenCreateModal,
   onCloseCreateModal,
+  onCreateSubject,
   onCreateTask,
   onUpdateTask,
   onToggleTask,
@@ -35,6 +37,8 @@ function TasksPage({
 
   const [taskToEdit, setTaskToEdit] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
+  const [isSubjectModalOpen, setIsSubjectModalOpen] = useState(false);
+  const [newlyCreatedSubjectId, setNewlyCreatedSubjectId] = useState('');
 
   const subjectById = Object.fromEntries(subjects.map((s) => [s.id, s.name]));
 
@@ -93,11 +97,21 @@ function TasksPage({
       onCreateTask(taskData);
       onCloseCreateModal();
     }
+    setNewlyCreatedSubjectId('');
   }
 
   function handleCloseFormModal() {
     setTaskToEdit(null);
+    setNewlyCreatedSubjectId('');
     onCloseCreateModal();
+  }
+
+  async function handleSaveSubject(subjectData) {
+    const created = await onCreateSubject(subjectData);
+    setIsSubjectModalOpen(false);
+    if (created) {
+      setNewlyCreatedSubjectId(created.id);
+    }
   }
 
   function handleConfirmDelete() {
@@ -269,9 +283,19 @@ function TasksPage({
       <TaskFormModal
         isOpen={isCreateModalOpen || Boolean(taskToEdit)}
         taskToEdit={taskToEdit}
+        forcedSubjectId={newlyCreatedSubjectId}
         subjects={subjects}
         onClose={handleCloseFormModal}
         onSave={handleSaveTask}
+        onRequestAddSubject={() => setIsSubjectModalOpen(true)}
+      />
+
+      {/* Inline New Subject Modal sits AFTER TaskFormModal so it stacks cleanly on top! */}
+      <SubjectFormModal
+        isOpen={isSubjectModalOpen}
+        existingSubjects={subjects}
+        onClose={() => setIsSubjectModalOpen(false)}
+        onSave={handleSaveSubject}
       />
 
       {/* Safe Delete Confirmation Modal */}

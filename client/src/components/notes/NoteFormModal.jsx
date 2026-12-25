@@ -44,7 +44,7 @@ function NoteFormModal({
       });
     }
     setErrors({});
-  }, [isOpen, noteToEdit, defaultSubjectId, subjects]);
+  }, [isOpen, noteToEdit, defaultSubjectId]);
 
   // Auto-select a newly created subject without wiping what the student already typed!
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FolderPlus } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
 import { TODAY_ISO } from '../../data/sampleData.js';
@@ -12,7 +13,15 @@ const EMPTY_FORM = {
 };
 
 // Same clean form handles BOTH creating a new task AND editing an existing task!
-function TaskFormModal({ isOpen, taskToEdit, subjects, onClose, onSave }) {
+function TaskFormModal({
+  isOpen,
+  taskToEdit,
+  forcedSubjectId = '',
+  subjects,
+  onClose,
+  onSave,
+  onRequestAddSubject,
+}) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
 
@@ -35,7 +44,14 @@ function TaskFormModal({ isOpen, taskToEdit, subjects, onClose, onSave }) {
       });
     }
     setError('');
-  }, [isOpen, taskToEdit, subjects]);
+  }, [isOpen, taskToEdit]);
+
+  // Auto-select a brand-new subject created inline without wiping typed task text!
+  useEffect(() => {
+    if (isOpen && forcedSubjectId) {
+      setForm((prev) => ({ ...prev, subjectId: forcedSubjectId }));
+    }
+  }, [isOpen, forcedSubjectId]);
 
   function handleChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -125,12 +141,24 @@ function TaskFormModal({ isOpen, taskToEdit, subjects, onClose, onSave }) {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label
-              htmlFor="task-subject"
-              className="mb-1 block text-xs font-medium text-slate-700"
-            >
-              Subject
-            </label>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label
+                htmlFor="task-subject"
+                className="text-xs font-medium text-slate-700"
+              >
+                Subject
+              </label>
+              {onRequestAddSubject && (
+                <button
+                  type="button"
+                  onClick={onRequestAddSubject}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+                >
+                  <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  New
+                </button>
+              )}
+            </div>
             <select
               id="task-subject"
               value={form.subjectId}
