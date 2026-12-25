@@ -14,6 +14,7 @@ import {
 } from './data/sampleData.js';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
+import NotesPage from './pages/NotesPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 
@@ -34,7 +35,7 @@ function App() {
   const [profile] = useState(INITIAL_PROFILE);
   const [subjects] = useState(INITIAL_SUBJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
-  const [notes] = useState(INITIAL_NOTES);
+  const [notes, setNotes] = useState(INITIAL_NOTES);
   const [events] = useState(INITIAL_EVENTS);
 
   const currentPage =
@@ -107,6 +108,44 @@ function App() {
     }
   }
 
+  // Note CRUD handlers — all immutable, synced live with Dashboard Total Notes!
+  function handleCreateNote(noteData) {
+    const newNote = {
+      id: makeId('n'),
+      ...noteData,
+      updatedAt: TODAY_ISO,
+    };
+    setNotes((prevNotes) => [newNote, ...prevNotes]);
+    setNotice(`Note "${newNote.title}" saved!`);
+  }
+
+  function handleUpdateNote(noteId, noteData) {
+    setNotes((prevNotes) =>
+      prevNotes.map((note) =>
+        note.id === noteId
+          ? { ...note, ...noteData, updatedAt: TODAY_ISO }
+          : note
+      )
+    );
+    setNotice(`Note "${noteData.title}" updated!`);
+  }
+
+  function handleTogglePinNote(noteId) {
+    setNotes((prevNotes) =>
+      prevNotes.map((note) =>
+        note.id === noteId ? { ...note, isPinned: !note.isPinned } : note
+      )
+    );
+  }
+
+  function handleDeleteNote(noteId) {
+    const target = notes.find((note) => note.id === noteId);
+    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== noteId));
+    if (target) {
+      setNotice(`Note "${target.title}" deleted.`);
+    }
+  }
+
   if (view === 'landing') {
     return (
       <LandingPage
@@ -176,6 +215,15 @@ function App() {
               onUpdateTask={handleUpdateTask}
               onToggleTask={handleToggleTask}
               onDeleteTask={handleDeleteTask}
+            />
+          ) : activePage === 'notes' ? (
+            <NotesPage
+              notes={notes}
+              subjects={subjects}
+              onCreateNote={handleCreateNote}
+              onUpdateNote={handleUpdateNote}
+              onTogglePinNote={handleTogglePinNote}
+              onDeleteNote={handleDeleteNote}
             />
           ) : (
             <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
