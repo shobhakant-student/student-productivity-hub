@@ -12,6 +12,7 @@ import {
   INITIAL_TASKS,
   TODAY_ISO,
 } from './data/sampleData.js';
+import CalendarPage from './pages/CalendarPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import NotesPage from './pages/NotesPage.jsx';
@@ -36,7 +37,7 @@ function App() {
   const [subjects, setSubjects] = useState(INITIAL_SUBJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [notes, setNotes] = useState(INITIAL_NOTES);
-  const [events] = useState(INITIAL_EVENTS);
+  const [events, setEvents] = useState(INITIAL_EVENTS);
 
   const currentPage =
     NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
@@ -158,6 +159,31 @@ function App() {
     }
   }
 
+  // Calendar Event CRUD handlers — synced live with Dashboard Upcoming Deadlines!
+  function handleCreateEvent(eventData) {
+    const newEvent = {
+      id: makeId('e'),
+      ...eventData,
+    };
+    setEvents((prevEvents) => [...prevEvents, newEvent]);
+    setNotice(`Event "${newEvent.title}" added to your calendar!`);
+  }
+
+  function handleUpdateEvent(eventId, eventData) {
+    setEvents((prevEvents) =>
+      prevEvents.map((ev) => (ev.id === eventId ? { ...ev, ...eventData } : ev))
+    );
+    setNotice(`Event "${eventData.title}" updated!`);
+  }
+
+  function handleDeleteEvent(eventId) {
+    const target = events.find((ev) => ev.id === eventId);
+    setEvents((prevEvents) => prevEvents.filter((ev) => ev.id !== eventId));
+    if (target) {
+      setNotice(`Event "${target.title}" deleted.`);
+    }
+  }
+
   if (view === 'landing') {
     return (
       <LandingPage
@@ -237,6 +263,16 @@ function App() {
               onUpdateNote={handleUpdateNote}
               onTogglePinNote={handleTogglePinNote}
               onDeleteNote={handleDeleteNote}
+            />
+          ) : activePage === 'calendar' ? (
+            <CalendarPage
+              events={events}
+              tasks={tasks}
+              subjects={subjects}
+              onCreateEvent={handleCreateEvent}
+              onUpdateEvent={handleUpdateEvent}
+              onDeleteEvent={handleDeleteEvent}
+              onToggleTask={handleToggleTask}
             />
           ) : (
             <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
