@@ -45,7 +45,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.6 — Notes Manager (CRUD + Pin + Subject Pills + Chapterwise Sections):** *(DONE ✅)* Single-screen pill view, optional Chapter field, per-subject chapter sections with unchaptered **Notes** section last, Create/Edit/Reader modals, Pin/Unpin, search, safe delete, `EmptyState`, and live Dashboard sync.
 - **M4.7 — Calendar View:** *(DONE ✅)* Interactive Mon–Sun monthly grid, color-coded event dots + auto-synced Task due dates, click-a-day details panel, Add/Edit/Delete Event modals, and live Dashboard sync.
 - **M4.8 — Analytics Screen:** *(DONE ✅)* `Last 7 Days` / `All Time` toggle, 4 live KPI `StatCard`s, pure Tailwind 7-day vertical bar chart, Subject Breakdown with `ProgressBar`s, and dynamic Study Insight tip.
-- **M4.9 — User Profile Screen:** Edit name, course/year, daily goal, initials/avatar color.
+- **M4.9 — User Profile Screen:** *(DONE ✅)* Edit name/course/daily goal (live sync to TopBar, Dashboard greeting & goal bar), Manage Subjects (safe delete keeps items!), and working JSON backup download.
 - **M4.10 — Backend Foundation (`server/`):** Create Express.js API, `/api/health` check, connect PostgreSQL database, create tables from `DATABASE_DESIGN.md`.
 - **M4.11 — Connect Frontend to Real Backend:** Replace temporary sample data with real API calls (`tasks`, `notes`, `subjects`, `events`, `analytics`, `profile`) so data survives refresh!
 
@@ -90,7 +90,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
-| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2`–`M4.8` done ✅ — next: `M4.9` User Profile) |
+| Phase 4 — Frontend + Backend + Database | 🔄 All 8 frontend screens done ✅ (`M4.2`–`M4.9`) — next: `M4.10` Express + PostgreSQL Backend! |
 | Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |

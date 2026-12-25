@@ -18,6 +18,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import NotesPage from './pages/NotesPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 
 function makeId(prefix) {
@@ -34,7 +35,7 @@ function App() {
   const [isTaskCreateOpen, setIsTaskCreateOpen] = useState(false);
 
   // Shared Stage-A app data — later synced with Express API + PostgreSQL in M4.11!
-  const [profile] = useState(INITIAL_PROFILE);
+  const [profile, setProfile] = useState(INITIAL_PROFILE);
   const [subjects, setSubjects] = useState(INITIAL_SUBJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [notes, setNotes] = useState(INITIAL_NOTES);
@@ -110,7 +111,7 @@ function App() {
     }
   }
 
-  // Subject folder handler — keeps Notes, Tasks, and Calendar neatly separated!
+  // Subject folder handlers — deleting a subject safely keeps all tasks/notes/events!
   function handleCreateSubject({ name, colorHex }) {
     const newSubject = {
       id: makeId('s'),
@@ -118,8 +119,30 @@ function App() {
       colorHex,
     };
     setSubjects((prev) => [...prev, newSubject]);
-    setNotice(`Subject tile "${newSubject.name}" created!`);
+    setNotice(`Subject "${newSubject.name}" added!`);
     return newSubject;
+  }
+
+  function handleDeleteSubject(subjectId) {
+    const target = subjects.find((s) => s.id === subjectId);
+    setSubjects((prev) => prev.filter((s) => s.id !== subjectId));
+    setTasks((prev) =>
+      prev.map((t) => (t.subjectId === subjectId ? { ...t, subjectId: null } : t))
+    );
+    setNotes((prev) =>
+      prev.map((n) => (n.subjectId === subjectId ? { ...n, subjectId: null } : n))
+    );
+    setEvents((prev) =>
+      prev.map((e) => (e.subjectId === subjectId ? { ...e, subjectId: null } : e))
+    );
+    if (target) {
+      setNotice(`Subject "${target.name}" removed. Existing items kept under No Subject!`);
+    }
+  }
+
+  function handleUpdateProfile(profileUpdates) {
+    setProfile((prev) => ({ ...prev, ...profileUpdates }));
+    setNotice('Profile & daily goal saved!');
   }
 
   // Note CRUD handlers — all immutable, synced live with Dashboard Total Notes!
@@ -281,6 +304,18 @@ function App() {
               subjects={subjects}
               tasks={tasks}
               notes={notes}
+            />
+          ) : activePage === 'profile' ? (
+            <ProfilePage
+              profile={profile}
+              subjects={subjects}
+              tasks={tasks}
+              notes={notes}
+              events={events}
+              onUpdateProfile={handleUpdateProfile}
+              onCreateSubject={handleCreateSubject}
+              onDeleteSubject={handleDeleteSubject}
+              onBackToLanding={handleBackToLanding}
             />
           ) : (
             <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
