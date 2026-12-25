@@ -44,7 +44,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.5 — Task Manager (CRUD + Filter + Search):** *(DONE ✅)* Add/Edit `TaskFormModal`, safe `ConfirmModal` delete, `EmptyState`, search, status/priority/subject filters, sort, live sync with Dashboard, and mobile-polished `TaskItem`.
 - **M4.6 — Notes Manager (CRUD + Pin + Subject Pills + Chapterwise Sections):** *(DONE ✅)* Single-screen pill view, optional Chapter field, per-subject chapter sections with unchaptered **Notes** section last, Create/Edit/Reader modals, Pin/Unpin, search, safe delete, `EmptyState`, and live Dashboard sync.
 - **M4.7 — Calendar View:** *(DONE ✅)* Interactive Mon–Sun monthly grid, color-coded event dots + auto-synced Task due dates, click-a-day details panel, Add/Edit/Delete Event modals, and live Dashboard sync.
-- **M4.8 — Analytics Screen:** Completion rate, weekly bar chart, subject breakdown, streak counter.
+- **M4.8 — Analytics Screen:** *(DONE ✅)* `Last 7 Days` / `All Time` toggle, 4 live KPI `StatCard`s, pure Tailwind 7-day vertical bar chart, Subject Breakdown with `ProgressBar`s, and dynamic Study Insight tip.
 - **M4.9 — User Profile Screen:** Edit name, course/year, daily goal, initials/avatar color.
 - **M4.10 — Backend Foundation (`server/`):** Create Express.js API, `/api/health` check, connect PostgreSQL database, create tables from `DATABASE_DESIGN.md`.
 - **M4.11 — Connect Frontend to Real Backend:** Replace temporary sample data with real API calls (`tasks`, `notes`, `subjects`, `events`, `analytics`, `profile`) so data survives refresh!
@@ -90,7 +90,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
-| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2`–`M4.7` done ✅ — next: `M4.8` Analytics) |
+| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2`–`M4.8` done ✅ — next: `M4.9` User Profile) |
 | Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |

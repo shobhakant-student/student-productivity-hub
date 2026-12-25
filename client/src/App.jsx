@@ -12,6 +12,7 @@ import {
   INITIAL_TASKS,
   TODAY_ISO,
 } from './data/sampleData.js';
+import AnalyticsPage from './pages/AnalyticsPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
@@ -273,6 +274,13 @@ function App() {
               onUpdateEvent={handleUpdateEvent}
               onDeleteEvent={handleDeleteEvent}
               onToggleTask={handleToggleTask}
+            />
+          ) : activePage === 'analytics' ? (
+            <AnalyticsPage
+              profile={profile}
+              subjects={subjects}
+              tasks={tasks}
+              notes={notes}
             />
           ) : (
             <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
