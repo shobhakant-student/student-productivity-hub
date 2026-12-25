@@ -1,0 +1,31 @@
+# Dependencies (huge downloaded folders — recreated anytime with npm install)
+node_modules/
+
+# Production build outputs (generated automatically — never commit manually)
+dist/
+build/
+
+# Environment variables & secrets (NEVER upload passwords or keys to GitHub!)
+.env
+.env.*
+!.env.example
+
+# Database backups & local dump files (may contain private student data)
+backups/
+*.backup
+*.dump
+*.sql.gz
+*.local.sql
+
+# Logs & temporary debug files
+logs/
+*.log
+npm-debug.log*
+
+# Operating System & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
