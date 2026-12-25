@@ -283,6 +283,7 @@ function TasksPage({
       <TaskFormModal
         isOpen={isCreateModalOpen || Boolean(taskToEdit)}
         taskToEdit={taskToEdit}
+        defaultSubjectId={subjects[0]?.id || ''}
         forcedSubjectId={newlyCreatedSubjectId}
         subjects={subjects}
         onClose={handleCloseFormModal}

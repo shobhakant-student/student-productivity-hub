@@ -313,7 +313,9 @@ function NotesPage({
         isOpen={isCreateOpen || Boolean(noteToEdit)}
         noteToEdit={noteToEdit}
         defaultSubjectId={
-          subjectFilter !== 'all' && subjectFilter !== 'none' ? subjectFilter : ''
+          subjectFilter !== 'all' && subjectFilter !== 'none'
+            ? subjectFilter
+            : subjects[0]?.id || ''
         }
         forcedSubjectId={newlyCreatedSubjectId}
         subjects={subjects}

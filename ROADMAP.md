@@ -53,9 +53,9 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M5.1 — Git & GitHub Workflow:** Create GitHub repository, push code cleanly, meaningful commit messages & simple branch workflow.
 - **M5.2 — Environment Variables & Secrets Hygiene:** *(DONE ✅)* `.env`, `.env.example` (with `SESSION_SECRET` template), confirmed `.gitignore` blocks `server/.env`.
 - **M5.3 — Authentication & Authorization:** *(DONE ✅)* Sign Up, Log In, Log Out, Change Password, Node `crypto.scrypt` password hashing + random salt + `timingSafeEqual`, HMAC-SHA256 signed `HttpOnly` cookie sessions, and verified per-user data isolation!
-- **M5.4 — Input Validation & Error Handling:** Server-side checks, friendly UI error states, centralized error handler.
-- **M5.5 — Automated Testing & Code Quality:** ESLint linting + unit/API tests for critical flows (e.g., task CRUD, auth rules).
-- **M5.6 — Security Audit & Backups:** Check common risks (SQL injection, XSS, CORS, leaked keys) + test `pg_dump` backup & restore.
+- **M5.4 — Input Validation & Error Handling:** *(DONE ✅)* Server-side UUID/date/enum/length checks, friendly `400`/`401`/`404`/`409` JSON errors, centralized error handler, and frontend inline validation.
+- **M5.5 — Automated Testing & Code Quality:** *(DONE ✅)* ESLint (`client/` + `server/` — 0 errors, 0 warnings) + 16 automated unit & API tests (`node --test`, 100% passing!).
+- **M5.6 — Security Audit & Backups:** *(DONE ✅)* Verified `0` npm vulnerabilities, `BACKUP_AND_SECURITY.md`, local `pg_dump` backup + `pg_restore --list` integrity check (with `backups/` git-ignored!).
 
 ### Phase 6: CI/CD Pipeline (GitHub Actions)
 - **Goal:** Har code push par robot automatically check kare ki app toot toh nahi gaya!
@@ -91,7 +91,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
 | Phase 4 — Frontend + Backend + Database | ✅ Done! All 8 screens + Express API + local PostgreSQL live & verified |
-| Phase 5 — Auth, Validation, Tests, Backups | 🔄 In progress (`M5.2` & `M5.3` done ✅ — next: `M5.5` ESLint + Tests & `M5.6` Backups) |
+| Phase 5 — Auth, Validation, Tests, Backups | 🔄 Almost done! `M5.2`–`M5.6` done ✅ (only `M5.1` GitHub push left before Phase 6 CI/CD!) |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |
 | Phase 8 — Future Features | ⬜ Pending |

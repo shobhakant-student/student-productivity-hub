@@ -40,7 +40,7 @@ function NoteFormModal({
     } else {
       setForm({
         ...EMPTY_FORM,
-        subjectId: defaultSubjectId || subjects[0]?.id || '',
+        subjectId: defaultSubjectId,
       });
     }
     setErrors({});

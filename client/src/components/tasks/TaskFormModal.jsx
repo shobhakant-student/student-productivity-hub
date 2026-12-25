@@ -16,6 +16,7 @@ const EMPTY_FORM = {
 function TaskFormModal({
   isOpen,
   taskToEdit,
+  defaultSubjectId = '',
   forcedSubjectId = '',
   subjects,
   onClose,
@@ -40,11 +41,11 @@ function TaskFormModal({
     } else {
       setForm({
         ...EMPTY_FORM,
-        subjectId: subjects[0]?.id || '',
+        subjectId: defaultSubjectId,
       });
     }
     setError('');
-  }, [isOpen, taskToEdit]);
+  }, [isOpen, taskToEdit, defaultSubjectId]);
 
   // Auto-select a brand-new subject created inline without wiping typed task text!
   useEffect(() => {
