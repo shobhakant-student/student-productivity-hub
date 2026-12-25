@@ -8,7 +8,10 @@ import authRouter from './routes/auth.js';
 // Factory function makes automated API testing super clean (starts on ephemeral port!).
 export function createApp() {
   const app = express();
-  const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+  const CLIENT_URL = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+
+  // Trust cloud hosting HTTPS proxy headers (needed for Secure cookies on Render, etc.).
+  app.set('trust proxy', 1);
 
   app.use(cors({ origin: CLIENT_URL, credentials: true }));
   app.use(express.json({ limit: '1mb' }));

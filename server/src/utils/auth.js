@@ -86,24 +86,29 @@ export function parseCookies(cookieHeader = '') {
   return cookies;
 }
 
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === 'production';
+  const crossSite = isProd || process.env.CROSS_SITE_COOKIES === 'true';
+
+  return {
+    httpOnly: true, // Browser JS cannot read this cookie (stops XSS cookie theft!)
+    // Cross-domain hosting (e.g. vercel.app -> onrender.com) needs SameSite=None + Secure.
+    sameSite: crossSite ? 'none' : 'lax',
+    secure: crossSite,
+    path: '/',
+  };
+}
+
 export function setSessionCookie(res, userId) {
   const token = createSessionToken(userId);
   res.cookie(SESSION_COOKIE_NAME, token, {
-    httpOnly: true, // Browser JS cannot read this cookie (stops XSS cookie theft!)
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    ...getCookieOptions(),
     maxAge: SESSION_MAX_AGE_MS,
-    path: '/',
   });
 }
 
 export function clearSessionCookie(res) {
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-  });
+  res.clearCookie(SESSION_COOKIE_NAME, getCookieOptions());
 }
 
 export function getSessionTokenFromRequest(req) {

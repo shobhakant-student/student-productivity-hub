@@ -11,9 +11,9 @@ flowchart LR
     P1["Phase 1: Planning (DONE)"] --> P2["Phase 2: UI/UX Design (DONE)"]
     P2 --> P3["Phase 3: Setup & Git (DONE)"]
     P3 --> P4["Phase 4: Full-Stack App (DONE)"]
-    P4 --> P5["Phase 5: Security, Tests & Practices (M5.2-M5.6 DONE)"]
-    P5 --> P6["Phase 6: CI/CD Workflow Ready"]
-    P6 --> P7["Phase 7: Free Live Deployment (NEXT)"]
+    P4 --> P5["Phase 5: Security & Tests (DONE)"]
+    P5 --> P6["Phase 6: CI/CD (GREEN)"]
+    P6 --> P7["Phase 7: Free Live Deployment (READY)"]
     P7 --> P8["Phase 8: Continuous Development"]
 ```
 
@@ -49,20 +49,20 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.10 — Backend Foundation (`server/`):** *(DONE ✅)* Express.js API, `/api/health` (`"database": "connected"`), local PostgreSQL `student_hub` schema (6 tables + 6 indexes), idempotent `db:seed`.
 - **M4.11 — Connect Frontend to Real Backend:** *(DONE ✅)* Replaced temporary state with real PostgreSQL REST API (`/api/bootstrap`, `/api/profile`, `/api/subjects`, `/api/tasks`, `/api/notes`, `/api/events`) — verified across 3 full page refreshes!
 
-### Phase 5: Professional Software Engineering Practices  *(In progress 🔄)*
-- **M5.1 — Git & GitHub Workflow:** Create GitHub repository, push code cleanly, meaningful commit messages & simple branch workflow.
+### Phase 5: Professional Software Engineering Practices  *(DONE ✅)*
+- **M5.1 — Git & GitHub Workflow:** *(DONE ✅)* Pushed cleanly to `https://github.com/shobhakant-student/student-productivity-hub`!
 - **M5.2 — Environment Variables & Secrets Hygiene:** *(DONE ✅)* `.env`, `.env.example` (with `SESSION_SECRET` template), confirmed `.gitignore` blocks `server/.env`.
 - **M5.3 — Authentication & Authorization:** *(DONE ✅)* Sign Up, Log In, Log Out, Change Password, Node `crypto.scrypt` password hashing + random salt + `timingSafeEqual`, HMAC-SHA256 signed `HttpOnly` cookie sessions, and verified per-user data isolation!
 - **M5.4 — Input Validation & Error Handling:** *(DONE ✅)* Server-side UUID/date/enum/length checks, friendly `400`/`401`/`404`/`409` JSON errors, centralized error handler, and frontend inline validation.
 - **M5.5 — Automated Testing & Code Quality:** *(DONE ✅)* ESLint (`client/` + `server/` — 0 errors, 0 warnings) + 16 automated unit & API tests (`node --test`, 100% passing!).
 - **M5.6 — Security Audit & Backups:** *(DONE ✅)* Verified `0` npm vulnerabilities, `BACKUP_AND_SECURITY.md`, local `pg_dump` backup + `pg_restore --list` integrity check (with `backups/` git-ignored!).
 
-### Phase 6: CI/CD Pipeline (GitHub Actions)  *(DONE ✅ — ready to run on GitHub push!)*
+### Phase 6: CI/CD Pipeline (GitHub Actions)  *(DONE ✅ — FIRST RUN GREEN!)*
 - **Goal:** Har code push par robot automatically check kare ki app toot toh nahi gaya!
 - **Deliverables:** [.github/workflows/ci.yml](./.github/workflows/ci.yml) + [CI_CD_GUIDE.md](./CI_CD_GUIDE.md) (5 stages: Install → Lint → Build → Tests → Deployment & Secret Hygiene check!).
-- **Done when:** GitHub repo created & first push (`M5.1`) shows green checkmark ✅ on Actions tab!
+- **Verified:** GitHub Actions `CI Pipeline` passed green (`conclusion: success`) on commit `4d5b7c4`!
 
-### Phase 7: Free Live Deployment
+### Phase 7: Free Live Deployment  *(READY 🔄 — Follow [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)!)*
 - **Goal:** Apne laptop se nikal kar real internet link par host karna — ₹0 / \$0 mein!
 - **Steps:**
   1. Confirm current free-tier limits for Frontend, Backend, and PostgreSQL hosts
@@ -86,9 +86,9 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
 | Phase 4 — Frontend + Backend + Database | ✅ Done! All 8 screens + Express API + local PostgreSQL live & verified |
-| Phase 5 — Auth, Validation, Tests, Backups | 🔄 Almost done! `M5.2`–`M5.6` done ✅ (only `M5.1` GitHub push left before Phase 6 CI/CD!) |
-| Phase 6 — GitHub Actions CI/CD | ✅ Workflow & guide ready (`ci.yml`) — push to GitHub (`M5.1`) to see green check! |
-| Phase 7 — Free Live Deployment | ⬜ Next up (waiting for your approval!) |
+| Phase 5 — Auth, Validation, Tests, Backups | ✅ Done! (`M5.1`–`M5.6` all complete) |
+| Phase 6 — GitHub Actions CI/CD | ✅ Green checkmark verified on GitHub Actions! |
+| Phase 7 — Free Live Deployment | 🔄 Ready — follow `DEPLOYMENT_GUIDE.md` for ₹0 / \$0 launch! |
 | Phase 8 — Future Features | ⬜ Pending |
 
 ---
