@@ -8,9 +8,9 @@
 
 ```mermaid
 flowchart LR
-    P1["Phase 1: Planning (NOW)"] --> P2["Phase 2: UI/UX Design"]
-    P2 --> P3["Phase 3: Setup & Git"]
-    P3 --> P4["Phase 4: Build Feature by Feature"]
+    P1["Phase 1: Planning (DONE)"] --> P2["Phase 2: UI/UX Design (DONE)"]
+    P2 --> P3["Phase 3: Setup & Git (DONE)"]
+    P3 --> P4["Phase 4: Build Feature by Feature (NEXT)"]
     P4 --> P5["Phase 5: Security, Tests & Practices"]
     P5 --> P6["Phase 6: CI/CD (GitHub Actions)"]
     P6 --> P7["Phase 7: Free Live Deployment"]
@@ -31,16 +31,11 @@ flowchart LR
 - **Deliverables:** [UI_UX_DESIGN.md](./UI_UX_DESIGN.md) covering colors, typography, spacing, layout, responsive breakpoints, reusable components, and wireframes for all 8 screens.
 - **Status:** Approved by user!
 
-### Phase 3: Environment Setup & Git Basics  *(Current Phase — IN PROGRESS)*
+### Phase 3: Environment Setup & Git Basics  *(DONE ✅)*
 - **Goal:** Computer ko ready karna aur hamari "time machine" (Git) start karna.
-- **Steps:**
-  - Decide clean separate folder (outside `Ai video studio`!) so zero project mix-up happens
-  - Check / install free tools: Node.js (`npm`), Git, code editor setup
-  - Initialize Git (`git init`), add `.gitignore`, make our first commit (`"docs: initial project planning"`)
-  - Create a lightweight starter frontend (`client/`) with React + Vite + Tailwind CSS
-- **Done when:** Empty "Hello Student Productivity Hub" starter page opens in your browser and first Git commit is saved!
+- **Done:** Clean folder verified, `Node.js v26.15.1` + `npm 11.21.3` + `Git 2.56.1` verified (`psql` will be installed at M4.10), `.gitignore` + `README.md` created, first Git commit saved, and lightweight `client/` (`React 19`, `Vite 8`, `Tailwind CSS 4`) starter built cleanly with zero errors!
 
-### Phase 4: Incremental Feature Development (One Milestone at a Time!)
+### Phase 4: Incremental Feature Development (One Milestone at a Time!)  *(Next Up!)*
 Every single milestone below follows our 8-step loop (Explain → Build → Test → Confirm):
 - **M4.1 — Mini HTML/CSS/JS Warm-up (Optional quick check):** Understand how a single HTML/CSS/JS page behaves before React!
 - **M4.2 — Design System & Navigation Shell:** Colors, typography, Desktop Sidebar, Mobile Menu, working page switching.
@@ -94,8 +89,8 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | :--- | :--- |
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
-| Phase 3 — Environment Setup & Git Init | 🔄 Setting up Git & React/Vite/Tailwind starter |
-| Phase 4 — Frontend + Backend + Database | ⬜ Pending |
+| Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
+| Phase 4 — Frontend + Backend + Database | ⬜ Next up (waiting for your approval!) |
 | Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |
