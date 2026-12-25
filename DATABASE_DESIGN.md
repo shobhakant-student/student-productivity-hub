@@ -68,6 +68,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         uuid subject_id FK "nullable"
+        text chapter "nullable"
         text title
         text content
         boolean is_pinned
@@ -143,7 +144,8 @@ erDiagram
 | :--- | :--- | :--- | :--- |
 | `id` | UUID (PK) | Unique note ID | `n-401...` |
 | `user_id` | UUID (FK) | Kis student ka note hai | `u-101...` |
-| `subject_id` | UUID (FK, optional) | Subject folder | `s-201...` |
+| `subject_id` | UUID (FK, optional) | Subject folder tile (prompted/required in UI!) | `s-201...` |
+| `chapter` | Text (optional) | Chapter or topic inside the subject folder | `"Ch 4: Quadratics"` |
 | `title` | Text | Note ki heading | `"Quadratic Formula Sheet"` |
 | `content` | Text | Note ka poora text | `"x = (-b ± √(b² - 4ac)) / 2a"` |
 | `is_pinned` | Boolean (`true`/`false`) | Upar chipka kar rakhna hai ya nahi | `true` |

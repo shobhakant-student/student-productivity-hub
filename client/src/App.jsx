@@ -33,7 +33,7 @@ function App() {
 
   // Shared Stage-A app data — later synced with Express API + PostgreSQL in M4.11!
   const [profile] = useState(INITIAL_PROFILE);
-  const [subjects] = useState(INITIAL_SUBJECTS);
+  const [subjects, setSubjects] = useState(INITIAL_SUBJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [notes, setNotes] = useState(INITIAL_NOTES);
   const [events] = useState(INITIAL_EVENTS);
@@ -106,6 +106,18 @@ function App() {
     if (target) {
       setNotice(`Task "${target.title}" deleted.`);
     }
+  }
+
+  // Subject folder handler — keeps Notes, Tasks, and Calendar neatly separated!
+  function handleCreateSubject({ name, colorHex }) {
+    const newSubject = {
+      id: makeId('s'),
+      name,
+      colorHex,
+    };
+    setSubjects((prev) => [...prev, newSubject]);
+    setNotice(`Subject tile "${newSubject.name}" created!`);
+    return newSubject;
   }
 
   // Note CRUD handlers — all immutable, synced live with Dashboard Total Notes!
@@ -220,6 +232,7 @@ function App() {
             <NotesPage
               notes={notes}
               subjects={subjects}
+              onCreateSubject={handleCreateSubject}
               onCreateNote={handleCreateNote}
               onUpdateNote={handleUpdateNote}
               onTogglePinNote={handleTogglePinNote}

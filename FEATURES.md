@@ -85,7 +85,10 @@ flowchart TD
 ### 3.5 Notes Manager
 | Feature | Priority | Simple Description |
 | :--- | :--- | :--- |
-| Create Note | P1 | Write a note with title, subject tag, and main content |
+| Subject Folder Tiles | P1 | Separate clickable tiles for each subject — open a subject to see only its notes |
+| Add Custom Subject Folder | P1 | Create new subject tiles (e.g., DSA, Physics) with a chosen color |
+| Chapter / Topic Tag | P2 | Optional chapter/topic label inside each subject for easy separation |
+| Create Note | P1 | Pick Subject folder (required) + optional Chapter/Topic + Title + Content |
 | View & Edit Note | P1 | Open any note comfortably to read or update it |
 | Delete Note | P1 | Remove old notes with confirmation |
 | Search Notes | P1 | Search by title or words inside the note |

@@ -52,6 +52,7 @@ function NoteCard({ note, subjectName, onOpen, onTogglePin, onEdit, onDelete }) 
       <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {subjectName && <Badge color="slate">{subjectName}</Badge>}
+          {note.chapter && <Badge color="teal">{note.chapter}</Badge>}
           <span className="text-xs text-slate-500">
             {formatDueDate(note.updatedAt)}
           </span>

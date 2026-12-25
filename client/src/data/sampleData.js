@@ -138,6 +138,7 @@ export const INITIAL_NOTES = [
   {
     id: 'n-1',
     subjectId: 's-maths',
+    chapter: 'Ch 4: Quadratics',
     title: 'Quadratic Formula Sheet',
     content: 'x = (-b ± √(b² - 4ac)) / 2a. Discriminant D = b² - 4ac tells root nature.',
     isPinned: true,
@@ -146,6 +147,7 @@ export const INITIAL_NOTES = [
   {
     id: 'n-2',
     subjectId: 's-coding',
+    chapter: 'React Basics',
     title: 'React Props vs State',
     content: 'Props come from parent (read-only). State is local memory that updates the screen.',
     isPinned: true,
@@ -154,6 +156,7 @@ export const INITIAL_NOTES = [
   {
     id: 'n-3',
     subjectId: 's-science',
+    chapter: 'Laws of Motion',
     title: 'Newton’s Three Laws',
     content: '1st: Inertia. 2nd: F = m × a. 3rd: Every action has an equal and opposite reaction.',
     isPinned: false,
@@ -162,6 +165,7 @@ export const INITIAL_NOTES = [
   {
     id: 'n-4',
     subjectId: 's-english',
+    chapter: 'Writing Skills',
     title: 'Essay Structure Template',
     content: 'Hook → Thesis → 3 Body Paragraphs (Claim + Example) → Short Conclusion.',
     isPinned: false,

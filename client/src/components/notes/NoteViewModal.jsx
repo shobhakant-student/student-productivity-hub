@@ -17,6 +17,7 @@ function NoteViewModal({ note, subjectName, onClose, onEdit, onTogglePin }) {
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {subjectName && <Badge color="slate">{subjectName}</Badge>}
+        {note.chapter && <Badge color="teal">{note.chapter}</Badge>}
         {note.isPinned && (
           <Badge color="indigo">
             <Pin className="h-3 w-3" aria-hidden="true" />

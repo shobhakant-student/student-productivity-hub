@@ -42,7 +42,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.3 — Landing Page:** *(DONE ✅)* Public navbar, Hero section, Dashboard preview mockup, 4 feature cards, "How It Works" steps, responsive footer, and smooth Landing ↔ Workspace toggle.
 - **M4.4 — Dashboard (with sample data):** *(DONE ✅)* Greeting, 4 live `StatCard`s, interactive priority tasks (`TaskItem`), upcoming deadlines, and live daily goal `ProgressBar`.
 - **M4.5 — Task Manager (CRUD + Filter + Search):** *(DONE ✅)* Add/Edit `TaskFormModal`, safe `ConfirmModal` delete, `EmptyState`, search, status/priority/subject filters, sort, live sync with Dashboard, and mobile-polished `TaskItem`.
-- **M4.6 — Notes Manager (CRUD + Pin + Search):** *(DONE ✅)* Create/Edit/Reader modals, Pin/Unpin, subject filter pills, search, safe delete, `EmptyState`, and live `Total Notes` sync with Dashboard.
+- **M4.6 — Notes Manager (Subject Folder Tiles + CRUD + Pin + Search):** *(DONE ✅)* Separate clickable Subject folder tiles, `+ New Subject` modal, required Subject + optional Chapter/Topic tags, Create/Edit/Reader modals, Pin/Unpin, chapter filter pills, search, safe delete, `EmptyState`, and live `Total Notes` sync with Dashboard.
 - **M4.7 — Calendar View:** Monthly grid, colored event dots, click-a-day details, add/edit/delete events, task due dates shown.
 - **M4.8 — Analytics Screen:** Completion rate, weekly bar chart, subject breakdown, streak counter.
 - **M4.9 — User Profile Screen:** Edit name, course/year, daily goal, initials/avatar color.
