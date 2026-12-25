@@ -1,0 +1,85 @@
+# Student Productivity Hub — Continuous Integration (CI) Pipeline
+# GitHub's free robot runs these 5 checks every time you push code to "main"
+# or open a Pull Request!
+
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel an outdated run if you push a newer commit right away (saves free minutes!).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least-privilege security: this robot only needs to read our code.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Install, Lint, Build, Test & Deploy Check
+    runs-on: ubuntu-latest
+
+    steps:
+      # Stage 1a: Download our repository code into the temporary GitHub machine.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Stage 1b: Install Node.js 22 LTS and cache npm downloads for faster runs.
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      # Stage 1c: Clean, reproducible dependency installation (uses package-lock.json).
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      # Stage 2: Linting (code quality & bug checks).
+      - name: Lint frontend (ESLint)
+        working-directory: client
+        run: npm run lint
+
+      - name: Lint backend (ESLint)
+        working-directory: server
+        run: npm run lint
+
+      # Stage 3: Frontend production build verification (catches broken imports/CSS).
+      - name: Build frontend (Vite)
+        working-directory: client
+        run: npm run build
+
+      # Stage 4: Automated backend unit & API tests (Node built-in test runner).
+      - name: Run backend automated tests
+        working-directory: server
+        env:
+          SESSION_SECRET: ci-only-temporary-test-secret-value
+        run: npm test
+
+      # Stage 5: Deployment readiness & secret hygiene check!
+      - name: Verify deployment readiness and no leaked secrets
+        run: |
+          test -f client/dist/index.html || (echo "ERROR: client/dist/index.html missing!" && exit 1)
+          test -f server/src/db/schema.sql || (echo "ERROR: server/src/db/schema.sql missing!" && exit 1)
+          test -f server/.env.example || (echo "ERROR: server/.env.example missing!" && exit 1)
+          test -f client/.env.example || (echo "ERROR: client/.env.example missing!" && exit 1)
+          LEAKED=$(git ls-files | grep -E '(^|/)\.env($|\.)|^backups/|\.backup$|\.dump$' | grep -v '\.env\.example$' || true)
+          if [ -n "$LEAKED" ]; then
+            echo "ERROR: Secret .env or database backup file is tracked in Git:"
+            echo "$LEAKED"
+            exit 1
+          fi
+          echo "SUCCESS: All CI stages and deployment readiness checks passed!"
