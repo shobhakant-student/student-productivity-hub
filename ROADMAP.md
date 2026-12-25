@@ -49,10 +49,10 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.10 — Backend Foundation (`server/`):** *(DONE ✅)* Express.js API, `/api/health` (`"database": "connected"`), local PostgreSQL `student_hub` schema (6 tables + 6 indexes), idempotent `db:seed`.
 - **M4.11 — Connect Frontend to Real Backend:** *(DONE ✅)* Replaced temporary state with real PostgreSQL REST API (`/api/bootstrap`, `/api/profile`, `/api/subjects`, `/api/tasks`, `/api/notes`, `/api/events`) — verified across 3 full page refreshes!
 
-### Phase 5: Professional Software Engineering Practices
+### Phase 5: Professional Software Engineering Practices  *(In progress 🔄)*
 - **M5.1 — Git & GitHub Workflow:** Create GitHub repository, push code cleanly, meaningful commit messages & simple branch workflow.
-- **M5.2 — Environment Variables & Secrets Hygiene:** `.env`, `.env.example`, verify `.gitignore` blocks secrets.
-- **M5.3 — Authentication & Authorization:** Register, Login, Logout, password hashing, protected routes, per-user data isolation.
+- **M5.2 — Environment Variables & Secrets Hygiene:** *(DONE ✅)* `.env`, `.env.example` (with `SESSION_SECRET` template), confirmed `.gitignore` blocks `server/.env`.
+- **M5.3 — Authentication & Authorization:** *(DONE ✅)* Sign Up, Log In, Log Out, Change Password, Node `crypto.scrypt` password hashing + random salt + `timingSafeEqual`, HMAC-SHA256 signed `HttpOnly` cookie sessions, and verified per-user data isolation!
 - **M5.4 — Input Validation & Error Handling:** Server-side checks, friendly UI error states, centralized error handler.
 - **M5.5 — Automated Testing & Code Quality:** ESLint linting + unit/API tests for critical flows (e.g., task CRUD, auth rules).
 - **M5.6 — Security Audit & Backups:** Check common risks (SQL injection, XSS, CORS, leaked keys) + test `pg_dump` backup & restore.
@@ -91,7 +91,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
 | Phase 4 — Frontend + Backend + Database | ✅ Done! All 8 screens + Express API + local PostgreSQL live & verified |
-| Phase 5 — Auth, Validation, Tests, Backups | ⬜ Next up (waiting for your approval!) |
+| Phase 5 — Auth, Validation, Tests, Backups | 🔄 In progress (`M5.2` & `M5.3` done ✅ — next: `M5.5` ESLint + Tests & `M5.6` Backups) |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |
 | Phase 8 — Future Features | ⬜ Pending |

@@ -1,6 +1,6 @@
 import express from 'express';
 import { pool } from '../config/db.js';
-import { attachDevUser } from '../middleware/devUser.js';
+import { requireAuth } from '../middleware/auth.js';
 import {
   calculateStreakDays,
   mapEvent,
@@ -45,8 +45,8 @@ async function validateSubjectOwnership(userId, subjectId) {
   return { ok: true, value: subjectId };
 }
 
-// Attach current student userId to every route in this router.
-router.use(attachDevUser);
+// Protect every workspace route — only the logged-in student can access their own data!
+router.use(requireAuth);
 
 const TASK_SELECT = `
   SELECT id, subject_id, title, description, priority, status,

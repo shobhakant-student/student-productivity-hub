@@ -3,6 +3,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include', // Send & receive our secure HttpOnly session cookie!
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
@@ -13,12 +14,24 @@ async function request(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
+    const error = new Error(data.error || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
 export const api = {
+  // Auth
+  register: (payload) =>
+    request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (payload) =>
+    request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  logout: () => request('/auth/logout', { method: 'POST' }),
+  changePassword: (payload) =>
+    request('/auth/change-password', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Workspace data (protected — requires valid login session!)
   getBootstrap: () => request('/bootstrap'),
 
   updateProfile: (payload) =>

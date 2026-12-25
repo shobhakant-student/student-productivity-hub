@@ -6,6 +6,7 @@ import { NAV_ITEMS } from './components/layout/navItems.js';
 import { getInitials, TODAY_ISO } from './data/sampleData.js';
 import { api } from './services/api.js';
 import AnalyticsPage from './pages/AnalyticsPage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
@@ -23,21 +24,35 @@ const EMPTY_PROFILE = {
 };
 
 function App() {
+  // 'landing' | 'login' | 'signup' | 'app'
   const [view, setView] = useState('landing');
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [activePage, setActivePage] = useState('dashboard');
   const [notice, setNotice] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isTaskCreateOpen, setIsTaskCreateOpen] = useState(false);
 
-  // Real data loaded from Express.js + PostgreSQL!
+  // Private per-user data loaded from Express.js + PostgreSQL!
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [subjects, setSubjects] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [notes, setNotes] = useState([]);
   const [events, setEvents] = useState([]);
 
-  const loadWorkspaceData = useCallback(async () => {
+  const clearWorkspaceState = useCallback(() => {
+    setProfile(EMPTY_PROFILE);
+    setSubjects([]);
+    setTasks([]);
+    setNotes([]);
+    setEvents([]);
+    setActivePage('dashboard');
+    setIsTaskCreateOpen(false);
+    setNotice('');
+    setErrorMessage('');
+  }, []);
+
+  const loadWorkspaceData = useCallback(async ({ silentOnAuthError = false } = {}) => {
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -47,32 +62,71 @@ function App() {
       setTasks(data.tasks);
       setNotes(data.notes);
       setEvents(data.events);
+      return true;
     } catch (error) {
+      if (error.status === 401 && silentOnAuthError) {
+        return false;
+      }
+      if (error.status === 401) {
+        clearWorkspaceState();
+        setView('login');
+        return false;
+      }
       setErrorMessage(
         `Could not connect to the backend API (${error.message}). Make sure the Express server is running on port 5000!`
       );
+      return false;
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [clearWorkspaceState]);
 
+  // On first load, check if the student already has a valid login session cookie!
   useEffect(() => {
-    loadWorkspaceData();
+    let active = true;
+    async function restoreSession() {
+      const ok = await loadWorkspaceData({ silentOnAuthError: true });
+      if (!active) return;
+      if (ok) {
+        setView('app');
+      }
+      setIsCheckingSession(false);
+    }
+    restoreSession();
+    return () => {
+      active = false;
+    };
   }, [loadWorkspaceData]);
 
   const currentPage =
     NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
 
-  function handleEnterWorkspace(message = '') {
-    setView('app');
-    setActivePage('dashboard');
-    setNotice(message);
+  async function handleAuthSubmit(mode, credentials) {
+    if (mode === 'signup') {
+      await api.register(credentials);
+    } else {
+      await api.login(credentials);
+    }
+    const ok = await loadWorkspaceData();
+    if (ok) {
+      setActivePage('dashboard');
+      setView('app');
+      setNotice(
+        mode === 'signup'
+          ? 'Welcome! Your private PostgreSQL study workspace is ready.'
+          : ''
+      );
+    }
   }
 
-  function handleBackToLanding() {
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch {
+      // Always clear local UI state even if network dropped briefly.
+    }
+    clearWorkspaceState();
     setView('landing');
-    setIsTaskCreateOpen(false);
-    setNotice('');
   }
 
   function handleNavigate(pageId) {
@@ -89,13 +143,17 @@ function App() {
     setErrorMessage('');
   }
 
-  // Helper refreshes streak + server errors consistently.
   function showApiError(error) {
     setNotice('');
+    if (error.status === 401) {
+      clearWorkspaceState();
+      setView('login');
+      return;
+    }
     setErrorMessage(error.message || 'Could not save your change. Please try again.');
   }
 
-  // Task CRUD handlers — saved permanently inside PostgreSQL!
+  // Task CRUD handlers
   async function handleCreateTask(taskData) {
     try {
       setErrorMessage('');
@@ -149,7 +207,7 @@ function App() {
     }
   }
 
-  // Subject handlers — deleting a subject keeps all tasks/notes/events safely!
+  // Subject handlers
   async function handleCreateSubject({ name, colorHex }) {
     try {
       setErrorMessage('');
@@ -186,7 +244,7 @@ function App() {
     }
   }
 
-  // Note CRUD handlers — saved permanently inside PostgreSQL!
+  // Note CRUD handlers
   async function handleCreateNote(noteData) {
     try {
       setErrorMessage('');
@@ -235,7 +293,7 @@ function App() {
     }
   }
 
-  // Calendar Event CRUD handlers — saved permanently inside PostgreSQL!
+  // Calendar Event CRUD handlers
   async function handleCreateEvent(eventData) {
     try {
       setErrorMessage('');
@@ -272,7 +330,7 @@ function App() {
     }
   }
 
-  // Profile update handler — saved permanently inside PostgreSQL!
+  // Profile & Password handlers
   async function handleUpdateProfile(profileUpdates) {
     try {
       setErrorMessage('');
@@ -284,15 +342,36 @@ function App() {
     }
   }
 
+  async function handleChangePassword(payload) {
+    await api.changePassword(payload);
+  }
+
+  if (isCheckingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <p className="text-sm font-medium text-slate-600">
+          Checking your session...
+        </p>
+      </div>
+    );
+  }
+
   if (view === 'landing') {
     return (
       <LandingPage
-        onGetStarted={() => handleEnterWorkspace()}
-        onLogin={() =>
-          handleEnterWorkspace(
-            'Real Sign Up & Log In arrive in Phase 5 — connected to your local PostgreSQL workspace for now!'
-          )
-        }
+        onGetStarted={() => setView('signup')}
+        onLogin={() => setView('login')}
+      />
+    );
+  }
+
+  if (view === 'login' || view === 'signup') {
+    return (
+      <AuthPage
+        mode={view}
+        onSwitchMode={setView}
+        onBack={() => setView('landing')}
+        onSubmitAuth={(credentials) => handleAuthSubmit(view, credentials)}
       />
     );
   }
@@ -302,7 +381,7 @@ function App() {
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigate}
-        onBackToLanding={handleBackToLanding}
+        onLogout={handleLogout}
       />
 
       <div className="flex min-h-screen flex-col lg:pl-60">
@@ -311,7 +390,7 @@ function App() {
           initials={getInitials(profile.fullName) || 'ST'}
           onQuickAdd={handleQuickAddTask}
           onOpenProfile={() => handleNavigate('profile')}
-          onBackToLanding={handleBackToLanding}
+          onBackToLanding={() => setView('landing')}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:px-6 lg:px-8 lg:pb-8">
@@ -324,7 +403,7 @@ function App() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={loadWorkspaceData}
+                  onClick={() => loadWorkspaceData()}
                   className="cursor-pointer text-xs font-semibold text-rose-700 underline"
                 >
                   Retry
@@ -359,7 +438,7 @@ function App() {
           {isLoading ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
               <p className="text-sm font-medium text-slate-700">
-                Loading your study workspace from PostgreSQL...
+                Loading your study workspace...
               </p>
             </div>
           ) : activePage === 'dashboard' ? (
@@ -421,9 +500,10 @@ function App() {
               notes={notes}
               events={events}
               onUpdateProfile={handleUpdateProfile}
+              onChangePassword={handleChangePassword}
               onCreateSubject={handleCreateSubject}
               onDeleteSubject={handleDeleteSubject}
-              onBackToLanding={handleBackToLanding}
+              onLogout={handleLogout}
             />
           )}
         </main>

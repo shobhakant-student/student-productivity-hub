@@ -1,8 +1,8 @@
-import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { GraduationCap, LogOut } from 'lucide-react';
 import { NAV_ITEMS } from './navItems.js';
 
 // Desktop left Sidebar (visible on screens >= 1024px)
-function Sidebar({ activePage, onNavigate, onBackToLanding }) {
+function Sidebar({ activePage, onNavigate, onLogout }) {
   return (
     <aside
       aria-label="Primary navigation"
@@ -50,15 +50,15 @@ function Sidebar({ activePage, onNavigate, onBackToLanding }) {
         })}
       </nav>
 
-      {/* Footer button to jump back to Landing Page */}
+      {/* Footer button to securely Log Out */}
       <div className="border-t border-slate-200 p-3">
         <button
           type="button"
-          onClick={onBackToLanding}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          onClick={onLogout}
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Back to Landing</span>
+          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Log Out</span>
         </button>
       </div>
     </aside>
