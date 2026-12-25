@@ -3,14 +3,30 @@ import Sidebar from './components/layout/Sidebar.jsx';
 import TopBar from './components/layout/TopBar.jsx';
 import MobileNav from './components/layout/MobileNav.jsx';
 import { NAV_ITEMS } from './components/layout/navItems.js';
+import {
+  getInitials,
+  INITIAL_EVENTS,
+  INITIAL_NOTES,
+  INITIAL_PROFILE,
+  INITIAL_SUBJECTS,
+  INITIAL_TASKS,
+  TODAY_ISO,
+} from './data/sampleData.js';
+import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 
 function App() {
-  // Remember whether the student is viewing the public Landing Page or the App Workspace.
   const [view, setView] = useState('landing');
   const [activePage, setActivePage] = useState('dashboard');
   const [notice, setNotice] = useState('');
+
+  // Shared Stage-A app data — later synced with Express API + PostgreSQL in M4.11!
+  const [profile] = useState(INITIAL_PROFILE);
+  const [subjects] = useState(INITIAL_SUBJECTS);
+  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [notes] = useState(INITIAL_NOTES);
+  const [events] = useState(INITIAL_EVENTS);
 
   const currentPage =
     NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
@@ -36,6 +52,21 @@ function App() {
     setNotice('Quick Add will open the real Task form in Milestone M4.5!');
   }
 
+  // Flip a task between pending and completed without mutating the old array directly.
+  function handleToggleTask(taskId) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => {
+        if (task.id !== taskId) return task;
+        const willComplete = task.status !== 'completed';
+        return {
+          ...task,
+          status: willComplete ? 'completed' : 'pending',
+          completedAt: willComplete ? TODAY_ISO : null,
+        };
+      })
+    );
+  }
+
   if (view === 'landing') {
     return (
       <LandingPage
@@ -57,10 +88,10 @@ function App() {
         onBackToLanding={handleBackToLanding}
       />
 
-      {/* Main area shifts right on desktop to make room for the 240px Sidebar */}
       <div className="flex min-h-screen flex-col lg:pl-60">
         <TopBar
           title={currentPage.label}
+          initials={getInitials(profile.fullName)}
           onQuickAdd={handleQuickAdd}
           onOpenProfile={() => handleNavigate('profile')}
           onBackToLanding={handleBackToLanding}
@@ -83,7 +114,20 @@ function App() {
             </div>
           )}
 
-          <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
+          {activePage === 'dashboard' ? (
+            <DashboardPage
+              profile={profile}
+              subjects={subjects}
+              tasks={tasks}
+              notes={notes}
+              events={events}
+              onToggleTask={handleToggleTask}
+              onNavigate={handleNavigate}
+              onQuickAdd={handleQuickAdd}
+            />
+          ) : (
+            <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
+          )}
         </main>
       </div>
 
