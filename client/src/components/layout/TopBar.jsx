@@ -2,7 +2,7 @@ import { GraduationCap, Plus } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 
 // Sticky top bar displaying the active page title, date, quick action, and avatar.
-function TopBar({ title, onQuickAdd, onOpenProfile }) {
+function TopBar({ title, onQuickAdd, onOpenProfile, onBackToLanding }) {
   const todayLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'short',
     day: 'numeric',
@@ -12,10 +12,16 @@ function TopBar({ title, onQuickAdd, onOpenProfile }) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur md:px-6 lg:px-8">
       <div className="flex items-center gap-3">
-        {/* Compact mobile logo (desktop logo already lives in Sidebar) */}
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white lg:hidden">
+        {/* Compact mobile logo doubles as a quick link back to the Landing Page */}
+        <button
+          type="button"
+          onClick={onBackToLanding}
+          aria-label="Back to landing page"
+          title="Back to Landing Page"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:hidden"
+        >
           <GraduationCap className="h-4.5 w-4.5" aria-hidden="true" />
-        </div>
+        </button>
         <div>
           <h1 className="text-lg font-bold leading-tight text-slate-900 md:text-xl">
             {title}

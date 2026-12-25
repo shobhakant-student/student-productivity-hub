@@ -3,15 +3,28 @@ import Sidebar from './components/layout/Sidebar.jsx';
 import TopBar from './components/layout/TopBar.jsx';
 import MobileNav from './components/layout/MobileNav.jsx';
 import { NAV_ITEMS } from './components/layout/navItems.js';
+import LandingPage from './pages/LandingPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 
 function App() {
-  // React "memory" (state): remembers which page the student is currently viewing.
+  // Remember whether the student is viewing the public Landing Page or the App Workspace.
+  const [view, setView] = useState('landing');
   const [activePage, setActivePage] = useState('dashboard');
   const [notice, setNotice] = useState('');
 
   const currentPage =
     NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
+
+  function handleEnterWorkspace(message = '') {
+    setView('app');
+    setActivePage('dashboard');
+    setNotice(message);
+  }
+
+  function handleBackToLanding() {
+    setView('landing');
+    setNotice('');
+  }
 
   function handleNavigate(pageId) {
     setActivePage(pageId);
@@ -23,9 +36,26 @@ function App() {
     setNotice('Quick Add will open the real Task form in Milestone M4.5!');
   }
 
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        onGetStarted={() => handleEnterWorkspace()}
+        onLogin={() =>
+          handleEnterWorkspace(
+            'Real Sign Up & Log In arrive in Phase 5 — exploring the workspace preview for now!'
+          )
+        }
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Sidebar activePage={activePage} onNavigate={handleNavigate} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        onBackToLanding={handleBackToLanding}
+      />
 
       {/* Main area shifts right on desktop to make room for the 240px Sidebar */}
       <div className="flex min-h-screen flex-col lg:pl-60">
@@ -33,6 +63,7 @@ function App() {
           title={currentPage.label}
           onQuickAdd={handleQuickAdd}
           onOpenProfile={() => handleNavigate('profile')}
+          onBackToLanding={handleBackToLanding}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:px-6 lg:px-8 lg:pb-8">
