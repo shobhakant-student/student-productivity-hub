@@ -1,34 +1,63 @@
+import { useState } from 'react';
+import Sidebar from './components/layout/Sidebar.jsx';
+import TopBar from './components/layout/TopBar.jsx';
+import MobileNav from './components/layout/MobileNav.jsx';
+import { NAV_ITEMS } from './components/layout/navItems.js';
+import PlaceholderPage from './pages/PlaceholderPage.jsx';
+
 function App() {
+  // React "memory" (state): remembers which page the student is currently viewing.
+  const [activePage, setActivePage] = useState('dashboard');
+  const [notice, setNotice] = useState('');
+
+  const currentPage =
+    NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
+
+  function handleNavigate(pageId) {
+    setActivePage(pageId);
+    setNotice('');
+  }
+
+  function handleQuickAdd() {
+    setActivePage('tasks');
+    setNotice('Quick Add will open the real Task form in Milestone M4.5!');
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-          <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
-          Phase 3 Starter Ready
-        </span>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar activePage={activePage} onNavigate={handleNavigate} />
 
-        <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">
-          Hello, Student Productivity Hub!
-        </h1>
+      {/* Main area shifts right on desktop to make room for the 240px Sidebar */}
+      <div className="flex min-h-screen flex-col lg:pl-60">
+        <TopBar
+          title={currentPage.label}
+          onQuickAdd={handleQuickAdd}
+          onOpenProfile={() => handleNavigate('profile')}
+        />
 
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Your free React, Vite, and Tailwind CSS setup is working cleanly.
-          Next up: we will build our app one calm, simple feature at a time!
-        </p>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:px-6 lg:px-8 lg:pb-8">
+          {notice && (
+            <div
+              role="status"
+              className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800"
+            >
+              <span>{notice}</span>
+              <button
+                type="button"
+                onClick={() => setNotice('')}
+                className="cursor-pointer text-xs font-semibold text-indigo-700 hover:underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-            React
-          </span>
-          <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-            Vite
-          </span>
-          <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-            Tailwind CSS
-          </span>
-        </div>
-      </section>
-    </main>
+          <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
+        </main>
+      </div>
+
+      <MobileNav activePage={activePage} onNavigate={handleNavigate} />
+    </div>
   );
 }
 

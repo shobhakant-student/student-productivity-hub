@@ -38,7 +38,7 @@ flowchart LR
 ### Phase 4: Incremental Feature Development (One Milestone at a Time!)  *(Next Up!)*
 Every single milestone below follows our 8-step loop (Explain → Build → Test → Confirm):
 - **M4.1 — Mini HTML/CSS/JS Warm-up (Optional quick check):** Understand how a single HTML/CSS/JS page behaves before React!
-- **M4.2 — Design System & Navigation Shell:** Colors, typography, Desktop Sidebar, Mobile Menu, working page switching.
+- **M4.2 — Design System & Navigation Shell:** *(DONE ✅)* Colors, typography, `Button`/`Card`/`Badge` Lego bricks, Desktop Sidebar, TopBar, Mobile Bottom Bar, and working page switching.
 - **M4.3 — Landing Page:** Hero, feature cards, "How it works", responsive footer.
 - **M4.4 — Dashboard (with sample data):** Greeting, 4 summary stat cards, today's tasks preview, upcoming deadlines.
 - **M4.5 — Task Manager (CRUD + Filter + Search):** Add, view, edit, complete, delete, filter by priority/status/subject.
@@ -90,7 +90,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
-| Phase 4 — Frontend + Backend + Database | ⬜ Next up (waiting for your approval!) |
+| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2` Navigation Shell & UI Kit done ✅) |
 | Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |

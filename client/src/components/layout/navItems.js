@@ -1,0 +1,66 @@
+import {
+  LayoutDashboard,
+  CheckSquare,
+  BookOpen,
+  Calendar,
+  BarChart3,
+  User,
+} from 'lucide-react';
+
+// Single source of truth for navigation — reused by Sidebar, TopBar, and MobileNav!
+export const NAV_ITEMS = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    shortLabel: 'Home',
+    icon: LayoutDashboard,
+    milestone: 'M4.4',
+    summary: 'Daily greeting, quick summary stats, priority tasks, and upcoming deadlines.',
+    highlights: ['4 Summary Stat Cards', "Today's Tasks Preview", 'Upcoming Deadlines', 'Daily Goal Progress'],
+  },
+  {
+    id: 'tasks',
+    label: 'Tasks',
+    shortLabel: 'Tasks',
+    icon: CheckSquare,
+    milestone: 'M4.5',
+    summary: 'Create, edit, complete, filter, search, and delete your homework and assignments.',
+    highlights: ['Create & Edit Modal', 'Priority & Subject Filters', 'Search Bar', 'One-Click Complete'],
+  },
+  {
+    id: 'notes',
+    label: 'Notes',
+    shortLabel: 'Notes',
+    icon: BookOpen,
+    milestone: 'M4.6',
+    summary: 'Organize class notes by subject, pin formula sheets, and search anytime.',
+    highlights: ['Pinned Notes Section', 'Subject Tags', 'Quick Search', 'Clean Reader & Editor'],
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    shortLabel: 'Cal',
+    icon: Calendar,
+    milestone: 'M4.7',
+    summary: 'View exams, deadlines, and study sessions on a calm monthly calendar grid.',
+    highlights: ['Monthly Grid', 'Color-Coded Event Dots', 'Click-a-Day Panel', 'Task Due Dates Synced'],
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    shortLabel: 'Stats',
+    icon: BarChart3,
+    milestone: 'M4.8',
+    summary: 'See your completion rate, weekly study chart, subject breakdown, and streak.',
+    highlights: ['Completion Rate %', 'Mon–Sun Bar Chart', 'Subject Breakdown', 'Study Streak Counter'],
+  },
+  {
+    id: 'profile',
+    label: 'Profile',
+    shortLabel: 'Me',
+    icon: User,
+    milestone: 'M4.9',
+    summary: 'Manage your student name, class/course, daily study goal, and account settings.',
+    highlights: ['Edit Profile Info', 'Daily Task Goal', 'Theme Setting', 'Account & Backup (Phase 5)'],
+  },
+];
