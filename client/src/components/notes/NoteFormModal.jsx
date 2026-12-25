@@ -11,7 +11,7 @@ const EMPTY_FORM = {
   isPinned: false,
 };
 
-// Shared modal form for creating AND editing a note, asking for Subject + Chapter/Topic for clean separation!
+// Shared modal form for creating AND editing a note (Subject & Chapter both optional!).
 function NoteFormModal({
   isOpen,
   noteToEdit,
@@ -40,17 +40,16 @@ function NoteFormModal({
     } else {
       setForm({
         ...EMPTY_FORM,
-        subjectId: defaultSubjectId || '',
+        subjectId: defaultSubjectId || subjects[0]?.id || '',
       });
     }
     setErrors({});
-  }, [isOpen, noteToEdit, defaultSubjectId]);
+  }, [isOpen, noteToEdit, defaultSubjectId, subjects]);
 
-  // Auto-select a brand-new subject without erasing what the student already typed!
+  // Auto-select a newly created subject without wiping what the student already typed!
   useEffect(() => {
     if (isOpen && forcedSubjectId) {
       setForm((prev) => ({ ...prev, subjectId: forcedSubjectId }));
-      setErrors((prev) => (prev.subjectId ? { ...prev, subjectId: '' } : prev));
     }
   }, [isOpen, forcedSubjectId]);
 
@@ -66,10 +65,6 @@ function NoteFormModal({
     const nextErrors = {};
     const trimmedTitle = form.title.trim();
     const trimmedContent = form.content.trim();
-
-    if (!form.subjectId) {
-      nextErrors.subjectId = 'Please choose a subject tile so this note stays organized.';
-    }
 
     if (!trimmedTitle) {
       nextErrors.title = 'Please enter a note title.';
@@ -88,7 +83,7 @@ function NoteFormModal({
 
     onSave({
       title: trimmedTitle,
-      subjectId: form.subjectId,
+      subjectId: form.subjectId || null,
       chapter: form.chapter.trim(),
       content: trimmedContent,
       isPinned: form.isPinned,
@@ -101,74 +96,12 @@ function NoteFormModal({
       title={isEditing ? 'Edit Note' : 'Create New Note'}
       description={
         isEditing
-          ? 'Update your subject folder, chapter/topic, or note text.'
-          : 'Pick a subject folder and optional chapter/topic so your notes stay cleanly separated.'
+          ? 'Update your note, subject, or optional chapter below.'
+          : 'Capture formulas, summaries, or class notes. Chapter is completely optional!'
       }
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <div className="mb-1 flex items-center justify-between gap-2">
-              <label
-                htmlFor="note-subject"
-                className="text-xs font-medium text-slate-700"
-              >
-                Subject Folder <span className="text-rose-600">*</span>
-              </label>
-              {onRequestAddSubject && (
-                <button
-                  type="button"
-                  onClick={onRequestAddSubject}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
-                >
-                  <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  New subject
-                </button>
-              )}
-            </div>
-            <select
-              id="note-subject"
-              value={form.subjectId}
-              onChange={(e) => handleChange('subjectId', e.target.value)}
-              className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
-                errors.subjectId
-                  ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-                  : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-100'
-              }`}
-            >
-              <option value="">-- Select a subject --</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-            {errors.subjectId && (
-              <p role="alert" className="mt-1 text-xs font-medium text-rose-600">
-                {errors.subjectId}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="note-chapter"
-              className="mb-1 block text-xs font-medium text-slate-700"
-            >
-              Chapter / Topic <span className="text-slate-400">(optional)</span>
-            </label>
-            <input
-              id="note-chapter"
-              type="text"
-              value={form.chapter}
-              onChange={(e) => handleChange('chapter', e.target.value)}
-              placeholder="e.g., Ch 2: Arrays"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-            />
-          </div>
-        </div>
-
         <div>
           <label
             htmlFor="note-title"
@@ -194,6 +127,62 @@ function NoteFormModal({
               {errors.title}
             </p>
           )}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label
+                htmlFor="note-subject"
+                className="text-xs font-medium text-slate-700"
+              >
+                Subject <span className="text-slate-400">(optional)</span>
+              </label>
+              {onRequestAddSubject && (
+                <button
+                  type="button"
+                  onClick={onRequestAddSubject}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+                >
+                  <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  New subject
+                </button>
+              )}
+            </div>
+            <select
+              id="note-subject"
+              value={form.subjectId}
+              onChange={(e) => handleChange('subjectId', e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="">No subject</option>
+              {subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="note-chapter"
+              className="mb-1 block text-xs font-medium text-slate-700"
+            >
+              Chapter <span className="text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="note-chapter"
+              type="text"
+              value={form.chapter}
+              onChange={(e) => handleChange('chapter', e.target.value)}
+              placeholder="e.g., Ch 2: Arrays"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Leave blank to place under the Notes section.
+            </p>
+          </div>
         </div>
 
         <div>
@@ -229,7 +218,7 @@ function NoteFormModal({
             onChange={(e) => handleChange('isPinned', e.target.checked)}
             className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
           />
-          <span>Pin this note to the top inside its subject</span>
+          <span>Pin to top of Notes</span>
         </label>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
