@@ -41,7 +41,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.2 — Design System & Navigation Shell:** *(DONE ✅)* Colors, typography, `Button`/`Card`/`Badge` Lego bricks, Desktop Sidebar, TopBar, Mobile Bottom Bar, and working page switching.
 - **M4.3 — Landing Page:** *(DONE ✅)* Public navbar, Hero section, Dashboard preview mockup, 4 feature cards, "How It Works" steps, responsive footer, and smooth Landing ↔ Workspace toggle.
 - **M4.4 — Dashboard (with sample data):** *(DONE ✅)* Greeting, 4 live `StatCard`s, interactive priority tasks (`TaskItem`), upcoming deadlines, and live daily goal `ProgressBar`.
-- **M4.5 — Task Manager (CRUD + Filter + Search):** Add, view, edit, complete, delete, filter by priority/status/subject.
+- **M4.5 — Task Manager (CRUD + Filter + Search):** *(DONE ✅)* Add/Edit `TaskFormModal`, safe `ConfirmModal` delete, `EmptyState`, search, status/priority/subject filters, sort, live sync with Dashboard, and mobile-polished `TaskItem`.
 - **M4.6 — Notes Manager (CRUD + Pin + Search):** Create/read/edit/delete notes, subject filter, pin important notes.
 - **M4.7 — Calendar View:** Monthly grid, colored event dots, click-a-day details, add/edit/delete events, task due dates shown.
 - **M4.8 — Analytics Screen:** Completion rate, weekly bar chart, subject breakdown, streak counter.
@@ -90,7 +90,7 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
-| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2`–`M4.4` done ✅ — next: `M4.5` Task Manager) |
+| Phase 4 — Frontend + Backend + Database | 🔄 In progress (`M4.2`–`M4.5` done ✅ — next: `M4.6` Notes Manager) |
 | Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |

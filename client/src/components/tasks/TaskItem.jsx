@@ -15,7 +15,7 @@ function TaskItem({ task, subjectName, onToggle, actions }) {
   const priority = PRIORITY_META[task.priority] || PRIORITY_META.medium;
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 transition-colors hover:border-slate-300">
+    <li className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 transition-colors hover:border-slate-300 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <button
           type="button"

@@ -15,11 +15,20 @@ import {
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import TasksPage from './pages/TasksPage.jsx';
+
+function makeId(prefix) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}`;
+}
 
 function App() {
   const [view, setView] = useState('landing');
   const [activePage, setActivePage] = useState('dashboard');
   const [notice, setNotice] = useState('');
+  const [isTaskCreateOpen, setIsTaskCreateOpen] = useState(false);
 
   // Shared Stage-A app data — later synced with Express API + PostgreSQL in M4.11!
   const [profile] = useState(INITIAL_PROFILE);
@@ -39,20 +48,43 @@ function App() {
 
   function handleBackToLanding() {
     setView('landing');
+    setIsTaskCreateOpen(false);
     setNotice('');
   }
 
   function handleNavigate(pageId) {
     setActivePage(pageId);
+    setIsTaskCreateOpen(false);
     setNotice('');
   }
 
-  function handleQuickAdd() {
+  function handleQuickAddTask() {
     setActivePage('tasks');
-    setNotice('Quick Add will open the real Task form in Milestone M4.5!');
+    setIsTaskCreateOpen(true);
+    setNotice('');
   }
 
-  // Flip a task between pending and completed without mutating the old array directly.
+  // Task CRUD handlers (Create, Update, Toggle, Delete) — all immutable!
+  function handleCreateTask(taskData) {
+    const newTask = {
+      id: makeId('t'),
+      ...taskData,
+      status: 'pending',
+      completedAt: null,
+    };
+    setTasks((prevTasks) => [newTask, ...prevTasks]);
+    setNotice(`Task "${newTask.title}" added!`);
+  }
+
+  function handleUpdateTask(taskId, taskData) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === taskId ? { ...task, ...taskData } : task
+      )
+    );
+    setNotice(`Task "${taskData.title}" updated!`);
+  }
+
   function handleToggleTask(taskId) {
     setTasks((prevTasks) =>
       prevTasks.map((task) => {
@@ -65,6 +97,14 @@ function App() {
         };
       })
     );
+  }
+
+  function handleDeleteTask(taskId) {
+    const target = tasks.find((task) => task.id === taskId);
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
+    if (target) {
+      setNotice(`Task "${target.title}" deleted.`);
+    }
   }
 
   if (view === 'landing') {
@@ -92,7 +132,7 @@ function App() {
         <TopBar
           title={currentPage.label}
           initials={getInitials(profile.fullName)}
-          onQuickAdd={handleQuickAdd}
+          onQuickAdd={handleQuickAddTask}
           onOpenProfile={() => handleNavigate('profile')}
           onBackToLanding={handleBackToLanding}
         />
@@ -123,7 +163,19 @@ function App() {
               events={events}
               onToggleTask={handleToggleTask}
               onNavigate={handleNavigate}
-              onQuickAdd={handleQuickAdd}
+              onQuickAdd={handleQuickAddTask}
+            />
+          ) : activePage === 'tasks' ? (
+            <TasksPage
+              tasks={tasks}
+              subjects={subjects}
+              isCreateModalOpen={isTaskCreateOpen}
+              onOpenCreateModal={() => setIsTaskCreateOpen(true)}
+              onCloseCreateModal={() => setIsTaskCreateOpen(false)}
+              onCreateTask={handleCreateTask}
+              onUpdateTask={handleUpdateTask}
+              onToggleTask={handleToggleTask}
+              onDeleteTask={handleDeleteTask}
             />
           ) : (
             <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
