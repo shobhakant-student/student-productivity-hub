@@ -1,45 +1,64 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Sidebar from './components/layout/Sidebar.jsx';
 import TopBar from './components/layout/TopBar.jsx';
 import MobileNav from './components/layout/MobileNav.jsx';
 import { NAV_ITEMS } from './components/layout/navItems.js';
-import {
-  getInitials,
-  INITIAL_EVENTS,
-  INITIAL_NOTES,
-  INITIAL_PROFILE,
-  INITIAL_SUBJECTS,
-  INITIAL_TASKS,
-  TODAY_ISO,
-} from './data/sampleData.js';
+import { getInitials, TODAY_ISO } from './data/sampleData.js';
+import { api } from './services/api.js';
 import AnalyticsPage from './pages/AnalyticsPage.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import NotesPage from './pages/NotesPage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 
-function makeId(prefix) {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return `${prefix}-${crypto.randomUUID()}`;
-  }
-  return `${prefix}-${Date.now()}`;
-}
+const EMPTY_PROFILE = {
+  fullName: 'Student',
+  email: '',
+  courseOrClass: '',
+  dailyTaskGoal: 4,
+  themePreference: 'light',
+  studyStreakDays: 0,
+};
 
 function App() {
   const [view, setView] = useState('landing');
   const [activePage, setActivePage] = useState('dashboard');
   const [notice, setNotice] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [isTaskCreateOpen, setIsTaskCreateOpen] = useState(false);
 
-  // Shared Stage-A app data — later synced with Express API + PostgreSQL in M4.11!
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
-  const [subjects, setSubjects] = useState(INITIAL_SUBJECTS);
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
-  const [notes, setNotes] = useState(INITIAL_NOTES);
-  const [events, setEvents] = useState(INITIAL_EVENTS);
+  // Real data loaded from Express.js + PostgreSQL!
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [subjects, setSubjects] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [notes, setNotes] = useState([]);
+  const [events, setEvents] = useState([]);
+
+  const loadWorkspaceData = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const data = await api.getBootstrap();
+      setProfile(data.profile);
+      setSubjects(data.subjects);
+      setTasks(data.tasks);
+      setNotes(data.notes);
+      setEvents(data.events);
+    } catch (error) {
+      setErrorMessage(
+        `Could not connect to the backend API (${error.message}). Make sure the Express server is running on port 5000!`
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadWorkspaceData();
+  }, [loadWorkspaceData]);
 
   const currentPage =
     NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
@@ -60,151 +79,208 @@ function App() {
     setActivePage(pageId);
     setIsTaskCreateOpen(false);
     setNotice('');
+    setErrorMessage('');
   }
 
   function handleQuickAddTask() {
     setActivePage('tasks');
     setIsTaskCreateOpen(true);
     setNotice('');
+    setErrorMessage('');
   }
 
-  // Task CRUD handlers (Create, Update, Toggle, Delete) — all immutable!
-  function handleCreateTask(taskData) {
-    const newTask = {
-      id: makeId('t'),
-      ...taskData,
-      status: 'pending',
-      completedAt: null,
-    };
-    setTasks((prevTasks) => [newTask, ...prevTasks]);
-    setNotice(`Task "${newTask.title}" added!`);
+  // Helper refreshes streak + server errors consistently.
+  function showApiError(error) {
+    setNotice('');
+    setErrorMessage(error.message || 'Could not save your change. Please try again.');
   }
 
-  function handleUpdateTask(taskId, taskData) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === taskId ? { ...task, ...taskData } : task
-      )
-    );
-    setNotice(`Task "${taskData.title}" updated!`);
+  // Task CRUD handlers — saved permanently inside PostgreSQL!
+  async function handleCreateTask(taskData) {
+    try {
+      setErrorMessage('');
+      const created = await api.createTask(taskData);
+      setTasks((prev) => [created, ...prev]);
+      setNotice(`Task "${created.title}" saved to database!`);
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleToggleTask(taskId) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) => {
-        if (task.id !== taskId) return task;
-        const willComplete = task.status !== 'completed';
-        return {
-          ...task,
-          status: willComplete ? 'completed' : 'pending',
-          completedAt: willComplete ? TODAY_ISO : null,
-        };
-      })
-    );
+  async function handleUpdateTask(taskId, taskData) {
+    try {
+      setErrorMessage('');
+      const updated = await api.updateTask(taskId, taskData);
+      setTasks((prev) => prev.map((task) => (task.id === taskId ? updated : task)));
+      setNotice(`Task "${updated.title}" updated!`);
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleDeleteTask(taskId) {
+  async function handleToggleTask(taskId) {
     const target = tasks.find((task) => task.id === taskId);
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
-    if (target) {
-      setNotice(`Task "${target.title}" deleted.`);
+    if (!target) return;
+
+    const willComplete = target.status !== 'completed';
+    try {
+      setErrorMessage('');
+      const updated = await api.updateTask(taskId, {
+        status: willComplete ? 'completed' : 'pending',
+        completedAt: willComplete ? TODAY_ISO : null,
+      });
+      setTasks((prev) => prev.map((task) => (task.id === taskId ? updated : task)));
+    } catch (error) {
+      showApiError(error);
     }
   }
 
-  // Subject folder handlers — deleting a subject safely keeps all tasks/notes/events!
-  function handleCreateSubject({ name, colorHex }) {
-    const newSubject = {
-      id: makeId('s'),
-      name,
-      colorHex,
-    };
-    setSubjects((prev) => [...prev, newSubject]);
-    setNotice(`Subject "${newSubject.name}" added!`);
-    return newSubject;
+  async function handleDeleteTask(taskId) {
+    const target = tasks.find((task) => task.id === taskId);
+    try {
+      setErrorMessage('');
+      await api.deleteTask(taskId);
+      setTasks((prev) => prev.filter((task) => task.id !== taskId));
+      if (target) {
+        setNotice(`Task "${target.title}" deleted.`);
+      }
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleDeleteSubject(subjectId) {
+  // Subject handlers — deleting a subject keeps all tasks/notes/events safely!
+  async function handleCreateSubject({ name, colorHex }) {
+    try {
+      setErrorMessage('');
+      const created = await api.createSubject({ name, colorHex });
+      setSubjects((prev) => [...prev, created]);
+      setNotice(`Subject "${created.name}" added!`);
+      return created;
+    } catch (error) {
+      showApiError(error);
+      return null;
+    }
+  }
+
+  async function handleDeleteSubject(subjectId) {
     const target = subjects.find((s) => s.id === subjectId);
-    setSubjects((prev) => prev.filter((s) => s.id !== subjectId));
-    setTasks((prev) =>
-      prev.map((t) => (t.subjectId === subjectId ? { ...t, subjectId: null } : t))
-    );
-    setNotes((prev) =>
-      prev.map((n) => (n.subjectId === subjectId ? { ...n, subjectId: null } : n))
-    );
-    setEvents((prev) =>
-      prev.map((e) => (e.subjectId === subjectId ? { ...e, subjectId: null } : e))
-    );
-    if (target) {
-      setNotice(`Subject "${target.name}" removed. Existing items kept under No Subject!`);
+    try {
+      setErrorMessage('');
+      await api.deleteSubject(subjectId);
+      setSubjects((prev) => prev.filter((s) => s.id !== subjectId));
+      setTasks((prev) =>
+        prev.map((t) => (t.subjectId === subjectId ? { ...t, subjectId: null } : t))
+      );
+      setNotes((prev) =>
+        prev.map((n) => (n.subjectId === subjectId ? { ...n, subjectId: null } : n))
+      );
+      setEvents((prev) =>
+        prev.map((e) => (e.subjectId === subjectId ? { ...e, subjectId: null } : e))
+      );
+      if (target) {
+        setNotice(`Subject "${target.name}" removed. Existing items kept under No Subject!`);
+      }
+    } catch (error) {
+      showApiError(error);
     }
   }
 
-  function handleUpdateProfile(profileUpdates) {
-    setProfile((prev) => ({ ...prev, ...profileUpdates }));
-    setNotice('Profile & daily goal saved!');
+  // Note CRUD handlers — saved permanently inside PostgreSQL!
+  async function handleCreateNote(noteData) {
+    try {
+      setErrorMessage('');
+      const created = await api.createNote(noteData);
+      setNotes((prev) => [created, ...prev]);
+      setNotice(`Note "${created.title}" saved to database!`);
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  // Note CRUD handlers — all immutable, synced live with Dashboard Total Notes!
-  function handleCreateNote(noteData) {
-    const newNote = {
-      id: makeId('n'),
-      ...noteData,
-      updatedAt: TODAY_ISO,
-    };
-    setNotes((prevNotes) => [newNote, ...prevNotes]);
-    setNotice(`Note "${newNote.title}" saved!`);
+  async function handleUpdateNote(noteId, noteData) {
+    try {
+      setErrorMessage('');
+      const updated = await api.updateNote(noteId, noteData);
+      setNotes((prev) => prev.map((note) => (note.id === noteId ? updated : note)));
+      setNotice(`Note "${updated.title}" updated!`);
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleUpdateNote(noteId, noteData) {
-    setNotes((prevNotes) =>
-      prevNotes.map((note) =>
-        note.id === noteId
-          ? { ...note, ...noteData, updatedAt: TODAY_ISO }
-          : note
-      )
-    );
-    setNotice(`Note "${noteData.title}" updated!`);
-  }
-
-  function handleTogglePinNote(noteId) {
-    setNotes((prevNotes) =>
-      prevNotes.map((note) =>
-        note.id === noteId ? { ...note, isPinned: !note.isPinned } : note
-      )
-    );
-  }
-
-  function handleDeleteNote(noteId) {
+  async function handleTogglePinNote(noteId) {
     const target = notes.find((note) => note.id === noteId);
-    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== noteId));
-    if (target) {
-      setNotice(`Note "${target.title}" deleted.`);
+    if (!target) return;
+    try {
+      setErrorMessage('');
+      const updated = await api.updateNote(noteId, { isPinned: !target.isPinned });
+      setNotes((prev) => prev.map((note) => (note.id === noteId ? updated : note)));
+    } catch (error) {
+      showApiError(error);
     }
   }
 
-  // Calendar Event CRUD handlers — synced live with Dashboard Upcoming Deadlines!
-  function handleCreateEvent(eventData) {
-    const newEvent = {
-      id: makeId('e'),
-      ...eventData,
-    };
-    setEvents((prevEvents) => [...prevEvents, newEvent]);
-    setNotice(`Event "${newEvent.title}" added to your calendar!`);
+  async function handleDeleteNote(noteId) {
+    const target = notes.find((note) => note.id === noteId);
+    try {
+      setErrorMessage('');
+      await api.deleteNote(noteId);
+      setNotes((prev) => prev.filter((note) => note.id !== noteId));
+      if (target) {
+        setNotice(`Note "${target.title}" deleted.`);
+      }
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleUpdateEvent(eventId, eventData) {
-    setEvents((prevEvents) =>
-      prevEvents.map((ev) => (ev.id === eventId ? { ...ev, ...eventData } : ev))
-    );
-    setNotice(`Event "${eventData.title}" updated!`);
+  // Calendar Event CRUD handlers — saved permanently inside PostgreSQL!
+  async function handleCreateEvent(eventData) {
+    try {
+      setErrorMessage('');
+      const created = await api.createEvent(eventData);
+      setEvents((prev) => [...prev, created]);
+      setNotice(`Event "${created.title}" saved to database!`);
+    } catch (error) {
+      showApiError(error);
+    }
   }
 
-  function handleDeleteEvent(eventId) {
+  async function handleUpdateEvent(eventId, eventData) {
+    try {
+      setErrorMessage('');
+      const updated = await api.updateEvent(eventId, eventData);
+      setEvents((prev) => prev.map((ev) => (ev.id === eventId ? updated : ev)));
+      setNotice(`Event "${updated.title}" updated!`);
+    } catch (error) {
+      showApiError(error);
+    }
+  }
+
+  async function handleDeleteEvent(eventId) {
     const target = events.find((ev) => ev.id === eventId);
-    setEvents((prevEvents) => prevEvents.filter((ev) => ev.id !== eventId));
-    if (target) {
-      setNotice(`Event "${target.title}" deleted.`);
+    try {
+      setErrorMessage('');
+      await api.deleteEvent(eventId);
+      setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
+      if (target) {
+        setNotice(`Event "${target.title}" deleted.`);
+      }
+    } catch (error) {
+      showApiError(error);
+    }
+  }
+
+  // Profile update handler — saved permanently inside PostgreSQL!
+  async function handleUpdateProfile(profileUpdates) {
+    try {
+      setErrorMessage('');
+      const updated = await api.updateProfile(profileUpdates);
+      setProfile(updated);
+      setNotice('Profile & daily goal saved to database!');
+    } catch (error) {
+      showApiError(error);
     }
   }
 
@@ -214,7 +290,7 @@ function App() {
         onGetStarted={() => handleEnterWorkspace()}
         onLogin={() =>
           handleEnterWorkspace(
-            'Real Sign Up & Log In arrive in Phase 5 — exploring the workspace preview for now!'
+            'Real Sign Up & Log In arrive in Phase 5 — connected to your local PostgreSQL workspace for now!'
           )
         }
       />
@@ -232,13 +308,38 @@ function App() {
       <div className="flex min-h-screen flex-col lg:pl-60">
         <TopBar
           title={currentPage.label}
-          initials={getInitials(profile.fullName)}
+          initials={getInitials(profile.fullName) || 'ST'}
           onQuickAdd={handleQuickAddTask}
           onOpenProfile={() => handleNavigate('profile')}
           onBackToLanding={handleBackToLanding}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:px-6 lg:px-8 lg:pb-8">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800"
+            >
+              <span>{errorMessage}</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={loadWorkspaceData}
+                  className="cursor-pointer text-xs font-semibold text-rose-700 underline"
+                >
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setErrorMessage('')}
+                  className="cursor-pointer text-xs font-medium text-rose-600 hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+
           {notice && (
             <div
               role="status"
@@ -255,7 +356,13 @@ function App() {
             </div>
           )}
 
-          {activePage === 'dashboard' ? (
+          {isLoading ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+              <p className="text-sm font-medium text-slate-700">
+                Loading your study workspace from PostgreSQL...
+              </p>
+            </div>
+          ) : activePage === 'dashboard' ? (
             <DashboardPage
               profile={profile}
               subjects={subjects}
@@ -305,7 +412,7 @@ function App() {
               tasks={tasks}
               notes={notes}
             />
-          ) : activePage === 'profile' ? (
+          ) : (
             <ProfilePage
               profile={profile}
               subjects={subjects}
@@ -317,8 +424,6 @@ function App() {
               onDeleteSubject={handleDeleteSubject}
               onBackToLanding={handleBackToLanding}
             />
-          ) : (
-            <PlaceholderPage page={currentPage} onNavigate={handleNavigate} />
           )}
         </main>
       </div>

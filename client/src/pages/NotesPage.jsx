@@ -84,8 +84,8 @@ function NotesPage({
   const isSubjectSelected = subjectFilter !== 'all';
   const { chapterGroups, generalNotes } = groupNotesByChapter(regularNotes);
 
-  function handleSaveSubject(subjectData) {
-    const created = onCreateSubject(subjectData);
+  async function handleSaveSubject(subjectData) {
+    const created = await onCreateSubject(subjectData);
     setIsSubjectModalOpen(false);
     if (!created) return;
     if (isCreateOpen || noteToEdit) {

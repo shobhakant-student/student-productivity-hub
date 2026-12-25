@@ -10,8 +10,8 @@
 flowchart LR
     P1["Phase 1: Planning (DONE)"] --> P2["Phase 2: UI/UX Design (DONE)"]
     P2 --> P3["Phase 3: Setup & Git (DONE)"]
-    P3 --> P4["Phase 4: Build Feature by Feature (NEXT)"]
-    P4 --> P5["Phase 5: Security, Tests & Practices"]
+    P3 --> P4["Phase 4: Full-Stack App (DONE)"]
+    P4 --> P5["Phase 5: Security, Tests & Practices (NEXT)"]
     P5 --> P6["Phase 6: CI/CD (GitHub Actions)"]
     P6 --> P7["Phase 7: Free Live Deployment"]
     P7 --> P8["Phase 8: Continuous Development"]
@@ -35,7 +35,7 @@ flowchart LR
 - **Goal:** Computer ko ready karna aur hamari "time machine" (Git) start karna.
 - **Done:** Clean folder verified, `Node.js v26.15.1` + `npm 11.21.3` + `Git 2.56.1` verified (`psql` will be installed at M4.10), `.gitignore` + `README.md` created, first Git commit saved, and lightweight `client/` (`React 19`, `Vite 8`, `Tailwind CSS 4`) starter built cleanly with zero errors!
 
-### Phase 4: Incremental Feature Development (One Milestone at a Time!)  *(Next Up!)*
+### Phase 4: Incremental Feature Development  *(DONE ✅)*
 Every single milestone below follows our 8-step loop (Explain → Build → Test → Confirm):
 - **M4.1 — Mini HTML/CSS/JS Warm-up (Optional quick check):** Understand how a single HTML/CSS/JS page behaves before React!
 - **M4.2 — Design System & Navigation Shell:** *(DONE ✅)* Colors, typography, `Button`/`Card`/`Badge` Lego bricks, Desktop Sidebar, TopBar, Mobile Bottom Bar, and working page switching.
@@ -46,8 +46,8 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 - **M4.7 — Calendar View:** *(DONE ✅)* Interactive Mon–Sun monthly grid, color-coded event dots + auto-synced Task due dates, click-a-day details panel, Add/Edit/Delete Event modals, and live Dashboard sync.
 - **M4.8 — Analytics Screen:** *(DONE ✅)* `Last 7 Days` / `All Time` toggle, 4 live KPI `StatCard`s, pure Tailwind 7-day vertical bar chart, Subject Breakdown with `ProgressBar`s, and dynamic Study Insight tip.
 - **M4.9 — User Profile Screen:** *(DONE ✅)* Edit name/course/daily goal (live sync to TopBar, Dashboard greeting & goal bar), Manage Subjects (safe delete keeps items!), and working JSON backup download.
-- **M4.10 — Backend Foundation (`server/`):** *(In progress 🔄)* Express.js API, `/api/health`, `schema.sql`, `.env.example`, and `db:init` script ready! Waiting for local PostgreSQL installation to connect & create tables.
-- **M4.11 — Connect Frontend to Real Backend:** Replace temporary sample data with real API calls (`tasks`, `notes`, `subjects`, `events`, `analytics`, `profile`) so data survives refresh!
+- **M4.10 — Backend Foundation (`server/`):** *(DONE ✅)* Express.js API, `/api/health` (`"database": "connected"`), local PostgreSQL `student_hub` schema (6 tables + 6 indexes), idempotent `db:seed`.
+- **M4.11 — Connect Frontend to Real Backend:** *(DONE ✅)* Replaced temporary state with real PostgreSQL REST API (`/api/bootstrap`, `/api/profile`, `/api/subjects`, `/api/tasks`, `/api/notes`, `/api/events`) — verified across 3 full page refreshes!
 
 ### Phase 5: Professional Software Engineering Practices
 - **M5.1 — Git & GitHub Workflow:** Create GitHub repository, push code cleanly, meaningful commit messages & simple branch workflow.
@@ -90,8 +90,8 @@ Every single milestone below follows our 8-step loop (Explain → Build → Test
 | Phase 1 — Initial 7 Planning Docs | ✅ Approved & moved to dedicated project folder |
 | Phase 2 — UI/UX Design System & Wireframes | ✅ Approved |
 | Phase 3 — Environment Setup & Git Init | ✅ Done (Git ready + React/Vite/Tailwind starter built) |
-| Phase 4 — Frontend + Backend + Database | 🔄 All 8 frontend screens done ✅ + Express backend ready; setting up local PostgreSQL (`M4.10`) |
-| Phase 5 — Auth, Validation, Tests, Backups | ⬜ Pending |
+| Phase 4 — Frontend + Backend + Database | ✅ Done! All 8 screens + Express API + local PostgreSQL live & verified |
+| Phase 5 — Auth, Validation, Tests, Backups | ⬜ Next up (waiting for your approval!) |
 | Phase 6 — GitHub Actions CI/CD | ⬜ Pending |
 | Phase 7 — Free Live Deployment | ⬜ Pending |
 | Phase 8 — Future Features | ⬜ Pending |

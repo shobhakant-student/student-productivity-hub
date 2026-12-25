@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { checkDatabaseConnection } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import apiRouter from './routes/api.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -26,6 +27,9 @@ app.get('/api/health', async (_req, res) => {
       : { databaseHint: dbStatus.message }),
   });
 });
+
+// Real REST API routes backed by PostgreSQL!
+app.use('/api', apiRouter);
 
 // Unknown routes & centralized error handling
 app.use(notFoundHandler);
